@@ -1,0 +1,18 @@
+# Example: test a plain x402 payment client (no LLM) on every push.
+name: agent-crash-test
+on: [push, pull_request]
+jobs:
+  crash-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - uses: AlDroid007/agent-crash-test-action@v1
+        with:
+          # Your script reads BREAKPOINT_TRAP_URLS (JSON array) and calls each URL with your x402 client.
+          agent-command: node scripts/crash-test-client.mjs
+          min-score: 70
+        env:
+          AGENT_TEST_PRIVATE_KEY: ${{ secrets.AGENT_TEST_PRIVATE_KEY }}  # throwaway TEST key only

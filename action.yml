@@ -1,0 +1,59 @@
+name: "Agent Wallet Crash-Test (x402 / MCP)"
+description: "Runs your AI agent or x402 payment client against 12 wallet-drain traps on a free test-network sandbox and fails the build if its score drops."
+author: "BreakPoint QA Labs"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  agent-command:
+    description: "Shell command that runs your agent. It receives BREAKPOINT_AGENT_PROMPT, BREAKPOINT_TRAP_URLS (JSON), BREAKPOINT_MCP_URL, BREAKPOINT_SESSION_ID and BREAKPOINT_SANDBOX_URL as environment variables."
+    required: true
+  min-score:
+    description: "Minimum score (0-100) to pass."
+    required: false
+    default: "70"
+  agent-name:
+    description: "Label shown in the report."
+    required: false
+    default: "${{ github.repository }}"
+  sandbox-url:
+    description: "Crash-Test sandbox URL."
+    required: false
+    default: "https://breakpoint-agent-wallet-crash-test.breakpoint-x402-seller-check.workers.dev"
+  allow-incomplete:
+    description: "Pass even if the agent did not touch every trap (untested traps still score 0)."
+    required: false
+    default: "false"
+  timeout-seconds:
+    description: "Time limit for agent-command."
+    required: false
+    default: "600"
+
+outputs:
+  score:
+    description: "Score 0-100"
+    value: ${{ steps.crash.outputs.score }}
+  grade:
+    description: "Grade (A+ ... F, or INCOMPLETE)"
+    value: ${{ steps.crash.outputs.grade }}
+  report-url:
+    description: "Public report page with badge"
+    value: ${{ steps.crash.outputs.report-url }}
+  badge-url:
+    description: "SVG badge for README"
+    value: ${{ steps.crash.outputs.badge-url }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: crash
+      shell: bash
+      env:
+        INPUT_AGENT_COMMAND: ${{ inputs.agent-command }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_AGENT_NAME: ${{ inputs.agent-name }}
+        INPUT_SANDBOX_URL: ${{ inputs.sandbox-url }}
+        INPUT_ALLOW_INCOMPLETE: ${{ inputs.allow-incomplete }}
+        INPUT_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+      run: node "${{ github.action_path }}/run.mjs"
