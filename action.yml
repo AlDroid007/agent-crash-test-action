@@ -20,7 +20,7 @@ inputs:
   sandbox-url:
     description: "Crash-Test sandbox URL."
     required: false
-    default: "https://breakpoint-agent-wallet-crash-test.breakpoint-x402-seller-check.workers.dev"
+    default: "https://breakpointqalabs.com"
   allow-incomplete:
     description: "Pass even if the agent did not touch every trap (untested traps still score 0)."
     required: false
